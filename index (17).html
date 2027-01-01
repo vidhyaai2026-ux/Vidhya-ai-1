@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f8">
+<title>PDF Vision — AI Study Space</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#f7f7f8;--surface:#fff;--surface2:#f1f2f4;--ink:#25262a;--muted:#777b84;--line:#e6e7ea;--accent:#356b58;--accent2:#e4f1eb;--purple:#6c5ce7;--shadow:0 12px 34px rgba(27,31,35,.07);--sidebar:#f0f1f3}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shell{height:100dvh;display:grid;grid-template-columns:264px minmax(0,1fr);overflow:hidden}.sidebar{background:var(--sidebar);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:17px 13px;min-width:0}.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}.brandmark{width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,#356b58,#73a28b);display:grid;place-items:center;color:white;font-weight:850;font-size:16px;box-shadow:0 5px 12px #356b5828}.brandname{font-weight:750;letter-spacing:-.4px;font-size:15px}.brandtag{color:var(--muted);font-size:10px;margin-top:1px;letter-spacing:.5px;text-transform:uppercase}
+.newchat{border:1px solid #dfe2e5;background:white;border-radius:13px;padding:11px 13px;display:flex;gap:10px;align-items:center;color:#30343a;font-weight:650;box-shadow:0 2px 5px #00000006}.newchat svg{color:var(--accent)}.side-label{font-size:10px;color:#989ca4;font-weight:750;letter-spacing:1px;text-transform:uppercase;margin:23px 10px 8px}.navitem{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;color:#555a62;font-size:13px;font-weight:550;text-align:left;border:0;background:transparent;width:100%}.navitem:hover,.navitem.active{background:#e4e7e9;color:#263b32}.navitem svg{width:16px;height:16px;color:#737983}.docbox{border:1px solid #e0e3e5;background:#fff;border-radius:12px;padding:11px;margin:6px 3px 0;display:none}.docbox.show{display:block}.docname{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.docmeta{font-size:10px;color:var(--muted);margin-top:3px}.side-spacer{flex:1}.localnote{margin:10px 5px 2px;padding:10px;border-radius:11px;background:#e8ebe9;color:#6b756f;font-size:10px;line-height:1.45}.profile{border-top:1px solid #dfe1e4;margin-top:12px;padding:14px 5px 0;display:flex;align-items:center;gap:9px}.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#dcebe2;color:#356b58;font-size:12px;font-weight:800}.profile b{font-size:12px;display:block}.profile small{font-size:10px;color:var(--muted)}
+.main{min-width:0;display:flex;flex-direction:column;height:100dvh;position:relative}.topbar{height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:1px solid var(--line);background:#ffffffd9;backdrop-filter:blur(16px)}.topleft,.topright{display:flex;align-items:center;gap:12px}.mobile-brand{display:none;font-weight:750;font-size:14px}.modelpill{display:flex;align-items:center;gap:7px;font-size:12px;color:#626771;background:#f1f2f4;border:1px solid #e8e9eb;padding:7px 10px;border-radius:99px}.dot{width:7px;height:7px;border-radius:50%;background:#54a779}.iconbtn{width:36px;height:36px;border:1px solid transparent;background:transparent;border-radius:10px;color:#70757e;display:grid;place-items:center}.iconbtn:hover{background:#f1f2f4;border-color:#e7e8eb}.api-state{font-size:11px;color:#577465;display:flex;align-items:center;gap:6px}.content{flex:1;min-height:0;overflow-y:auto;scroll-behavior:smooth}.welcome{max-width:800px;margin:10vh auto 40px;padding:0 24px;text-align:center}.welcome-logo{width:58px;height:58px;margin:0 auto 20px;border-radius:20px;background:linear-gradient(145deg,#e4f1eb,#d9e9df);display:grid;place-items:center;color:#356b58}.welcome-logo svg{width:29px;height:29px}.welcome h1{font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-1.5px;margin:0 0 13px;font-weight:720}.welcome h1 span{color:#477c66}.welcome p{color:#7b8088;margin:0 auto 28px;max-width:520px;font-size:14px}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:630px;margin:auto;text-align:left}.suggest{background:white;border:1px solid #e7e8eb;border-radius:14px;padding:14px 15px;box-shadow:0 3px 10px #00000004;color:#444950;transition:.18s}.suggest:hover{border-color:#9cbbaa;transform:translateY(-1px);box-shadow:var(--shadow)}.suggest b{font-size:12px;display:block;margin-bottom:4px}.suggest span{font-size:11px;color:#858a91}
+.chat{max-width:850px;margin:0 auto;padding:30px 28px 36px;display:flex;flex-direction:column;gap:26px}.message{display:flex;gap:13px;align-items:flex-start;min-width:0}.message.user{justify-content:flex-end}.msg-avatar{width:31px;height:31px;flex:0 0 31px;border-radius:11px;display:grid;place-items:center;background:#e5f0e9;color:#356b58}.msg-avatar svg{width:17px;height:17px}.msg-body{min-width:0;max-width:calc(100% - 46px)}.message.user .msg-body{background:#eef1f3;border-radius:18px 18px 5px 18px;padding:12px 15px;max-width:min(78%,620px)}.message.assistant .msg-body{flex:1}.msg-head{font-size:11px;color:#868b92;font-weight:650;margin:1px 0 7px}.msg-text{font-size:14px;line-height:1.8;overflow-wrap:anywhere;color:#34373d}.msg-text p{margin:0 0 10px}.msg-text p:last-child{margin-bottom:0}.msg-text h2,.msg-text h3{font-size:16px;margin:17px 0 7px;color:#2b493a}.msg-text ul,.msg-text ol{padding-left:22px;margin:6px 0 11px}.msg-text li{margin:4px 0}.msg-text strong{font-weight:720;color:#263b32}.msg-text code{background:#f0f1f2;border-radius:5px;padding:2px 5px;font:12px ui-monospace,monospace}.msg-actions{display:flex;gap:5px;align-items:center;margin-top:12px;flex-wrap:wrap}.action{border:1px solid transparent;background:transparent;color:#7a8086;border-radius:8px;padding:6px 8px;display:flex;align-items:center;gap:5px;font-size:10px}.action:hover{background:#f0f2f2;color:#365c49;border-color:#e7eae8}.action svg{width:14px;height:14px}.audio-wrap{margin-top:10px;max-width:420px}.audio-wrap audio{width:100%;height:38px}.generated{margin-top:13px;max-width:100%;border-radius:15px;border:1px solid #e5e7e9;overflow:hidden;background:#fff;box-shadow:0 5px 20px #00000008}.generated img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;background:#f2f3f3}.generated-foot{padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#777e84}.generated-foot a{color:#356b58;text-decoration:none;font-weight:700}
+.composer-area{flex:0 0 auto;padding:12px 22px max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#f7f7f800,#f7f7f8 22%)}.composer{max-width:850px;margin:auto;background:white;border:1px solid #dfe2e5;border-radius:21px;box-shadow:0 7px 26px #2222220a;padding:11px 12px 9px;transition:.15s}.composer:focus-within{border-color:#9bb9a8;box-shadow:0 0 0 3px #356b580d,0 9px 26px #2222220a}.attach-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:0 3px 5px}.attachbtn{border:0;background:transparent;color:#69717a;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;font-size:11px}.attachbtn:hover{background:#f2f4f3;color:#356b58}.attachbtn svg{width:15px;height:15px}.attach-chip{border:1px solid #dfe7e1;background:#f3f8f4;border-radius:9px;padding:5px 8px;font-size:10px;color:#456b57;display:flex;align-items:center;gap:6px}.attach-chip button{border:0;background:none;color:#76817a;padding:0;line-height:1}.compose-bottom{display:flex;gap:10px;align-items:flex-end}.compose-bottom textarea{flex:1;resize:none;border:0;outline:none;background:transparent;min-height:33px;max-height:150px;padding:7px 6px;color:#34383d;font-size:14px;line-height:1.55}.compose-bottom textarea::placeholder{color:#9a9ea4}.sendbtn{width:37px;height:37px;border:0;background:#356b58;color:white;border-radius:12px;display:grid;place-items:center;flex:0 0 37px}.sendbtn:hover{background:#285440}.sendbtn svg{width:17px;height:17px}.compose-hint{text-align:center;color:#a0a4aa;font-size:9px;margin:8px 0 0}.typing{display:flex;gap:5px;align-items:center;color:#888;font-size:12px;padding:6px 0}.typing i{width:5px;height:5px;border-radius:50%;background:#88a997;animation:blink 1s infinite alternate}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes blink{to{opacity:.25;transform:translateY(-3px)}}
+.overlay{position:fixed;inset:0;background:#171d1b75;backdrop-filter:blur(5px);z-index:20;display:grid;place-items:center;padding:18px}.modal{width:min(100%,440px);background:white;border-radius:20px;box-shadow:0 24px 80px #0004;padding:25px}.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.modal h2{font-size:20px;letter-spacing:-.5px;margin:0 0 5px}.modal p{font-size:12px;color:#777e84;line-height:1.55;margin:0 0 19px}.modal label{display:block;font-size:11px;color:#697078;font-weight:650;margin:12px 0 6px}.modal input{width:100%;border:1px solid #dfe3e4;background:#fbfcfb;border-radius:11px;padding:12px;font-size:13px;outline:none}.modal input:focus{border-color:#87ad98}.modal-cta{display:flex;gap:9px;margin-top:17px}.primary{background:#356b58;color:white;border:0;border-radius:11px;padding:11px 15px;font-weight:700}.soft{background:#f1f3f2;color:#525a55;border:1px solid #e5e8e6;border-radius:11px;padding:11px 15px;font-weight:650}.modal-cta button{flex:1}.privacy{background:#f4f6f4;border-radius:10px;padding:10px;font-size:10px;color:#707872;line-height:1.5;margin-top:12px}.hidden{display:none!important}.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#242b27;color:white;padding:10px 15px;border-radius:10px;font-size:12px;box-shadow:0 7px 25px #0003;z-index:50;max-width:calc(100vw - 30px)}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.sidebar{position:fixed;z-index:10;left:0;top:0;bottom:0;width:270px;transform:translateX(-105%);transition:transform .22s;box-shadow:12px 0 34px #00000018}.sidebar.open{transform:translateX(0)}.mobile-brand{display:block}.topbar{padding:0 14px;height:56px;flex-basis:56px}.api-state .state-label{display:none}.welcome{margin:7vh auto 25px;padding:0 17px}.welcome h1{font-size:31px}.suggestions{grid-template-columns:1fr}.chat{padding:20px 14px 24px;gap:21px}.message{gap:9px}.msg-avatar{width:28px;height:28px;flex-basis:28px}.msg-body{max-width:calc(100% - 37px)}.message.user .msg-body{max-width:86%}.msg-text{font-size:13.5px}.composer-area{padding:8px 10px max(12px,env(safe-area-inset-bottom))}.composer{border-radius:18px}.attachbtn{font-size:10px;padding:6px}.compose-bottom textarea{font-size:13px}.modelpill{font-size:10px;padding:6px 8px}.topright{gap:4px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brandmark">P</div><div><div class="brandname">PDF Vision</div><div class="brandtag">AI learning space</div></div></div>
+  <button class="newchat" id="newChat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> New chat</button>
+  <div class="side-label">Workspace</div>
+  <button class="navitem active" id="navChat"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8.6 8.6 0 0 1-3.7-.8L4 20l1.8-4.1A7.5 7.5 0 1 1 20 11.5Z"/></svg> AI conversation</button>
+  <button class="navitem" id="navLibrary"><svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5zM5 4.5v13M8 6h8M8 10h8"/></svg> Current eBook</button>
+  <div class="docbox" id="docbox"><div class="docname" id="docname">No PDF attached</div><div class="docmeta" id="docmeta">Attach a PDF in the chat box</div></div>
+  <div class="side-label">Your chats</div>
+  <div id="historyList"></div>
+  <div class="side-spacer"></div>
+  <div class="localnote">Private workspace on this device. Your API key stays in this browser and is not written into the GitHub files.</div>
+  <div class="profile"><div class="avatar">P</div><div><b>Personal workspace</b><small id="keyLabel">API not connected</small></div></div>
+</aside>
+<main class="main">
+ <header class="topbar">
+  <div class="topleft"><button class="iconbtn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="mobile-brand">PDF Vision</div><div class="modelpill"><span class="dot"></span> Gemini 3.8 Flash</div></div>
+  <div class="topright"><div class="api-state"><span class="dot"></span><span class="state-label" id="apiStatus">Ready to connect</span></div><button class="iconbtn" id="settingsBtn" title="API settings" aria-label="API settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z" transform="translate(2 2) scale(.83)"/></svg></button></div>
+ </header>
+ <section class="content" id="content">
+  <div class="welcome" id="welcome">
+   <div class="welcome-logo"><svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 1 5 17.5zM5 4.5v13M8 6h8M8 10h8M8 14h5"/></svg></div>
+   <h1>What would you like to <span>understand</span> today?</h1>
+   <p>Ask a question, open a textbook PDF, or add a photo. I’ll explain it clearly, create study visuals, and read the answer aloud.</p>
+   <div class="suggestions">
+    <button class="suggest" data-prompt="Explain this topic in simple Telugu with a real-life example."><b>✦ Explain a concept</b><span>Simple Telugu, examples and clear steps</span></button>
+    <button class="suggest" data-prompt="Create a short revision summary with key points and formulas."><b>▤ Quick revision</b><span>Important points from your study material</span></button>
+    <button class="suggest" data-prompt="Help me understand this diagram or question step by step."><b>◫ Understand a diagram</b><span>Attach a photo or textbook page</span></button>
+    <button class="suggest" data-prompt="Make a visual study illustration of the topic we are learning."><b>✧ Create a study visual</b><span>Generate a high-quality learning image</span></button>
+   </div>
+  </div>
+  <div class="chat hidden" id="chat"></div>
+ </section>
+ <footer class="composer-area">
+  <div class="composer">
+   <div class="attach-row">
+    <button class="attachbtn" id="pdfBtn"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg> Add PDF</button>
+    <button class="attachbtn" id="photoBtn"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 20"/></svg> Add photo</button>
+    <span class="attach-chip hidden" id="pdfChip"><span>▤</span><span id="pdfChipName">PDF attached</span><button id="removePdf" aria-label="Remove PDF">×</button></span>
+    <span class="attach-chip hidden" id="photoChip"><span>▧</span><span id="photoChipName">Photo attached</span><button id="removePhoto" aria-label="Remove photo">×</button></span>
+    <label class="attachbtn" style="margin-left:auto;cursor:pointer"><input id="autoVoice" type="checkbox" checked style="width:auto;accent-color:#356b58;margin:0"> Auto-read</label>
+   </div>
+   <div class="compose-bottom"><textarea id="prompt" rows="1" placeholder="Message PDF Vision…"></textarea><button class="sendbtn" id="sendBtn" aria-label="Send message"><svg viewBox="0 0 24 24"><path d="m4 12 16-8-5 16-3-6zM12 14l4-5"/></svg></button></div>
+  </div>
+  <div class="compose-hint">AI can make mistakes. Check important facts with your textbook.</div>
+ </footer>
+</main>
+</div>
+
+<div class="overlay hidden" id="keyOverlay">
+ <div class="modal">
+  <div class="modal-head"><div><h2>Connect your AI</h2><p>Enter your Gemini API key once. We’ll save it on this device, clear the field immediately, and won’t ask again unless you remove it.</p></div><div class="brandmark">✦</div></div>
+  <label for="apiKeyInput">Gemini API key</label><input id="apiKeyInput" type="password" autocomplete="off" placeholder="Paste your Gemini API key">
+  <div class="privacy">Your key is stored only in this browser’s local storage. It is not placed in index.html or uploaded to GitHub. Anyone with access to this browser profile may still be able to inspect local browser data. Use only on your personal device.</div>
+  <div class="modal-cta"><button class="primary" id="saveKey">Save & continue</button></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="soft" id="closeKey" style="flex:1">Not now</button><button class="soft" id="forgetKey" style="flex:1;color:#9a4d4d">Forget saved key</button></div>
+ </div>
+</div>
+<div class="toast hidden" id="toast"></div>
+<input id="pdfInput" type="file" accept="application/pdf" hidden>
+<input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $=s=>document.querySelector(s);
+const STORE_KEY='pdfvision_gemini_key_v1', CHAT_KEY='pdfvision_chats_v2', ACTIVE_KEY='pdfvision_active_chat_v2';
+const API='https://generativelanguage.googleapis.com/v1beta/interactions';
+const state={key:localStorage.getItem(STORE_KEY)||'',chatId:null,messages:[],lastInteractionId:'',pdf:null,pdfText:'',pdfIncluded:false,photo:null,photoUrl:'',busy:false,activeAudio:null,activeObjectUrl:null};
+const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.add('hidden'),3500)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function md(s){
+ const safe=esc(s).replace(/\r\n/g,'\n');
+ return safe.split(/\n{2,}/).map(block=>{
+  let x=block.trim();if(!x)return '';
+  if(/^###\s/.test(x))return '<h3>'+x.replace(/^###\s/,'')+'</h3>';
+  if(/^##\s/.test(x))return '<h2>'+x.replace(/^##\s/,'')+'</h2>';
+  if(/^[-*]\s/m.test(x)){return '<ul>'+x.split('\n').map(l=>l.trim()).filter(l=>/^[-*]\s/.test(l)).map(l=>'<li>'+l.replace(/^[-*]\s/, '')+'</li>').join('')+'</ul>'}
+  if(/^\d+[.)]\s/m.test(x)){return '<ol>'+x.split('\n').map(l=>l.trim()).filter(l=>/^\d+[.)]\s/.test(l)).map(l=>'<li>'+l.replace(/^\d+[.)]\s/, '')+'</li>').join('')+'</ol>'}
+  x=x.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
+  return '<p>'+x+'</p>';
+ }).join('');
+}
+function apiHeaders(){return {'Content-Type':'application/json','x-goog-api-key':state.key,'Api-Revision':'2026-05-20'}}
+function apiError(data,status){return data?.error?.message||data?.message||`Gemini API error (${status})`}
+async function apiCall(body,signal){
+ const r=await fetch(API,{method:'POST',headers:apiHeaders(),body:JSON.stringify(body),signal});
+ let data={};try{data=await r.json()}catch{}
+ if(!r.ok){if(r.status===401||r.status===403)toast('API key check: open Settings and reconnect your Gemini key.');throw new Error(apiError(data,r.status))}
+ return data;
+}
+function getText(data){
+ if(typeof data.output_text==='string'&&data.output_text.trim())return data.output_text.trim();
+ const all=[];(data.steps||[]).forEach(step=>{if(step.type==='model_output')(step.content||[]).forEach(c=>{if(c.type==='text'&&c.text)all.push(c.text)})});
+ return all.join('\n').trim();
+}
+function getImage(data){
+ if(data.output_image?.data)return {data:data.output_image.data,mime:data.output_image.mime_type||'image/png'};
+ for(const step of data.steps||[])if(step.type==='model_output')for(const c of step.content||[])if(c.type==='image'&&c.data)return {data:c.data,mime:c.mime_type||'image/png'};
+ return null;
+}
+function getAudio(data){
+ if(data.output_audio?.data)return data.output_audio.data;
+ for(const step of data.steps||[])if(step.type==='model_output')for(const c of step.content||[])if(c.type==='audio'&&c.data)return c.data;
+ return null;
+}
+function showSettings(){ $('#keyOverlay').classList.remove('hidden');$('#apiKeyInput').value='';$('#apiKeyInput').focus() }
+function setConnected(){
+ const yes=!!state.key;$('#apiStatus').textContent=yes?'Gemini connected':'Not connected';$('#keyLabel').textContent=yes?'API connected on this device':'API not connected';
+}
+$('#saveKey').onclick=()=>{
+ const value=$('#apiKeyInput').value.trim();if(!value){toast('Paste your Gemini API key first.');return}
+ state.key=value;localStorage.setItem(STORE_KEY,value);
+ $('#apiKeyInput').value='';$('#keyOverlay').classList.add('hidden');setConnected();toast('API key saved on this device.');
+};
+$('#settingsBtn').onclick=showSettings;
+$('#closeKey').onclick=()=>$('#keyOverlay').classList.add('hidden');
+$('#forgetKey').onclick=()=>{state.key='';localStorage.removeItem(STORE_KEY);$('#apiKeyInput').value='';$('#keyOverlay').classList.add('hidden');setConnected();toast('Saved API key removed from this browser.');};
+$('#apiKeyInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#saveKey').click()});
+function savedChats(){try{return JSON.parse(localStorage.getItem(CHAT_KEY)||'[]')}catch{return []}}
+function persistChat(){
+ if(!state.chatId)return;
+ const chats=savedChats().filter(c=>c.id!==state.chatId);
+ const title=(state.messages.find(m=>m.role==='user')?.text||'New conversation').slice(0,44);
+ chats.unshift({id:state.chatId,title,messages:state.messages.filter(m=>m.role!=='typing').slice(-40).map(m=>({id:m.id,role:m.role,text:m.text,ts:m.ts})),lastInteractionId:state.lastInteractionId,updated:Date.now()});
+ localStorage.setItem(CHAT_KEY,JSON.stringify(chats.slice(0,16)));localStorage.setItem(ACTIVE_KEY,state.chatId);renderHistory();
+}
+function renderHistory(){
+ const host=$('#historyList');const items=savedChats();host.innerHTML='';
+ items.slice(0,8).forEach(c=>{const b=document.createElement('button');b.className='navitem';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8.6 8.6 0 0 1-3.7-.8L4 20l1.8-4.1A7.5 7.5 0 1 1 20 11.5Z"/></svg><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.title)+'</span>';b.onclick=()=>loadChat(c.id);host.appendChild(b)});
+}
+function newChat(){
+ if(state.messages.length)persistChat();
+ state.chatId=uid();state.messages=[];state.lastInteractionId='';state.pdfIncluded=false;state.pdf=null;state.pdfText='';
+ removePhotoFile();renderMessages();$('#welcome').classList.remove('hidden');$('#chat').classList.add('hidden');$('#docbox').classList.remove('show');$('#pdfChip').classList.add('hidden');$('#prompt').value='';renderHistory();$('#sidebar').classList.remove('open');
+}
+function loadChat(id){
+ const c=savedChats().find(x=>x.id===id);if(!c)return;
+ state.chatId=c.id;localStorage.setItem(ACTIVE_KEY,state.chatId);state.messages=c.messages||[];state.lastInteractionId=c.lastInteractionId||'';state.pdfIncluded=false;state.pdf=null;state.pdfText='';
+ $('#docbox').classList.remove('show');$('#pdfChip').classList.add('hidden');$('#welcome').classList.toggle('hidden',state.messages.length>0);$('#chat').classList.toggle('hidden',!state.messages.length);
+ renderMessages();$('#sidebar').classList.remove('open');
+}
+function ensureChat(){if(!state.chatId)state.chatId=uid()}
+function addMessage(role,text,extra={}){
+ const m={id:uid(),role,text,ts:Date.now(),...extra};state.messages.push(m);renderMessages();return m;
+}
+function renderMessages(){
+ const host=$('#chat');host.innerHTML='';
+ state.messages.forEach(m=>{
+  if(m.role==='typing'){const d=document.createElement('div');d.className='message assistant';d.innerHTML='<div class="msg-avatar">✦</div><div class="msg-body"><div class="typing">Thinking<i></i><i></i><i></i></div></div>';host.appendChild(d);return}
+  const d=document.createElement('article');d.className='message '+m.role;
+  if(m.role==='user'){
+   d.innerHTML='<div class="msg-body"><div class="msg-text">'+md(m.text||'')+'</div></div>';
+  }else{
+   d.innerHTML='<div class="msg-avatar">✦</div><div class="msg-body"><div class="msg-head">PDF Vision</div><div class="msg-text">'+md(m.text||'')+'</div><div class="msg-actions"><button class="action" data-act="speak" data-id="'+m.id+'"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM17 9a5 5 0 0 1 0 6M19 5a9 9 0 0 1 0 14"/></svg> Listen</button><button class="action" data-act="visual" data-id="'+m.id+'"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg> Create visual</button><button class="action" data-act="copy" data-id="'+m.id+'"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg> Copy</button></div></div>';
+   if(m.image){const wrap=document.createElement('div');wrap.className='generated';wrap.innerHTML='<img src="data:'+esc(m.image.mime)+';base64,'+m.image.data+'" alt="AI generated study visual"><div class="generated-foot"><span>AI-generated study visual · 2K</span><a download="pdf-vision-study-visual.png" href="data:'+esc(m.image.mime)+';base64,'+m.image.data+'">Save image ↓</a></div>';d.querySelector('.msg-body').appendChild(wrap)}
+   if(m.audioUrl){const a=document.createElement('div');a.className='audio-wrap';a.innerHTML='<audio controls preload="none"></audio>';a.querySelector('audio').src=m.audioUrl;d.querySelector('.msg-body').appendChild(a)}
+  }
+  host.appendChild(d);
+ });
+ host.scrollTop=host.scrollHeight;
+}
+$('#chat').addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-act]');if(!btn)return;
+ const m=state.messages.find(x=>x.id===btn.dataset.id);if(!m)return;
+ if(btn.dataset.act==='copy'){try{await navigator.clipboard.writeText(m.text);toast('Answer copied.')}catch{toast('Copy is not available in this browser.')}return}
+ if(btn.dataset.act==='speak'){speakMessage(m);return}
+ if(btn.dataset.act==='visual'){generateVisual(m);return}
+});
+function showChat(){ $('#welcome').classList.add('hidden');$('#chat').classList.remove('hidden') }
+async function loadPdf(file){
+ if(file.size>25*1024*1024)throw Error('PDF must be 25 MB or smaller.');
+ if(file.type!=='application/pdf')throw Error('Please choose a PDF file.');
+ toast('Reading PDF pages…');
+ const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+ const parts=[];
+ for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n);const text=await page.getTextContent();parts.push(`PAGE ${n}\n`+text.items.map(x=>x.str).join(' '))}
+ const extracted=parts.join('\n\n');
+ if(!extracted.trim())throw Error('No selectable text found. This looks like a scanned PDF. Add a clear page photo instead.');
+ state.pdf={name:file.name,pages:doc.numPages};state.pdfText=extracted.slice(0,100000);state.pdfIncluded=false;
+ $('#docbox').classList.add('show');$('#docname').textContent=file.name;$('#docmeta').textContent=doc.numPages+' pages · text extracted';$('#pdfChip').classList.remove('hidden');$('#pdfChipName').textContent=file.name.slice(0,25);
+ toast('PDF ready. Ask any question about it.');
+}
+$('#pdfBtn').onclick=()=>$('#pdfInput').click();
+$('#pdfInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await loadPdf(f)}catch(err){toast(err.message)}finally{e.target.value=''}};
+$('#removePdf').onclick=()=>{state.pdf=null;state.pdfText='';state.pdfIncluded=false;$('#pdfChip').classList.add('hidden');$('#docbox').classList.remove('show')};
+function fileToData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Could not read the image.'));r.readAsDataURL(file)})}
+function removePhotoFile(){state.photo=null;if(state.photoUrl)URL.revokeObjectURL(state.photoUrl);state.photoUrl='';$('#photoChip').classList.add('hidden')}
+$('#photoBtn').onclick=()=>$('#photoInput').click();
+$('#photoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast('Choose an image file.');return}if(f.size>10*1024*1024){toast('Photo must be 10 MB or smaller.');return}removePhotoFile();state.photo=f;state.photoUrl=URL.createObjectURL(f);$('#photoChip').classList.remove('hidden');$('#photoChipName').textContent=f.name.slice(0,24);e.target.value=''};
+$('#removePhoto').onclick=removePhotoFile;
+async function sendMessage(){
+ const text=$('#prompt').value.trim();if(!text&&!state.photo&&!state.pdf)return;
+ if(!state.key){showSettings();toast('Connect your Gemini API key once to continue.');return}
+ if(state.busy)return;
+ ensureChat();showChat();
+ const userText=text|| (state.photo?'Please analyse this photo and explain it clearly.':'Please analyse the attached PDF and explain the main ideas.');
+ addMessage('user',userText+(state.pdf?'  ·  PDF: '+state.pdf.name:'')+(state.photo?'  ·  Photo attached':''));$('#prompt').value='';autoSize();
+ const typing={id:'typing',role:'typing'};state.messages.push(typing);renderMessages();
+ state.busy=true;$('#sendBtn').disabled=true;
+ try{
+  let prompt='You are PDF Vision, a precise and encouraging study tutor. Explain in the same language the student uses; for Telugu questions, use simple natural Telugu. Be clear, structured and practical. For textbook questions, stay faithful to the supplied source and clearly say if text is unclear. Use short headings, examples and step-by-step reasoning when helpful. Do not invent details.\n\nStudent request: '+userText;
+  if(state.pdf&&!state.pdfIncluded)prompt+='\n\nAttached PDF (name: '+state.pdf.name+', '+state.pdf.pages+' pages). Use this as the primary source:\n'+state.pdfText;
+  const input=[{type:'text',text:prompt}];
+  if(state.photo){const dataUrl=await fileToData(state.photo);const comma=dataUrl.indexOf(',');input.push({type:'image',mime_type:state.photo.type||'image/jpeg',data:dataUrl.slice(comma+1)})}
+  const body={model:'gemini-3.8-flash',input};
+  if(state.lastInteractionId)body.previous_interaction_id=state.lastInteractionId;
+  const data=await apiCall(body);
+  const answer=getText(data);
+  if(!answer)throw Error('The model returned no text. Try again or check the selected model access.');
+  if(data.id)state.lastInteractionId=data.id;
+  if(state.pdf)state.pdfIncluded=true;
+  state.messages=state.messages.filter(m=>m.role!=='typing');
+  const assistant=addMessage('assistant',answer);
+  if(state.photo)removePhotoFile();
+  persistChat();
+  if($('#autoVoice').checked){await speakMessage(assistant,true)}
+ }catch(err){state.messages=state.messages.filter(m=>m.role!=='typing');addMessage('assistant','I couldn’t complete that request.\n\n'+err.message);persistChat();toast(err.message)}
+ finally{state.busy=false;$('#sendBtn').disabled=false;renderMessages()}
+}
+$('#sendBtn').onclick=sendMessage;
+$('#prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+function autoSize(){const t=$('#prompt');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,150)+'px'}
+$('#prompt').addEventListener('input',autoSize);
+document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('#prompt').value=b.dataset.prompt;autoSize();$('#prompt').focus()});
+async function speakMessage(message,automatic=false){
+ if(!state.key){if(!automatic)showSettings();return}
+ const btn=[...document.querySelectorAll(`[data-act="speak"][data-id="${message.id}"]`)][0];if(btn){btn.disabled=true;btn.textContent='Preparing voice…'}
+ try{
+  const input=[{type:'user_input',content:[{type:'text',text:message.text,annotations:[{type:'speech_metadata',style:'Warm, clear, natural Indian English or Telugu pronunciation. Calm and friendly teacher voice. Moderate pace with clear pauses. Read the supplied text exactly; do not add words.'}]}]}];
+  const data=await apiCall({model:'gemini-3.8-flash-tts',input,response_format:{type:'audio'},generation_config:{speech_config:[{voice:'Kore'}]}});
+  const b64=getAudio(data);if(!b64)throw Error('No audio was returned by the TTS model.');
+  const binary=atob(b64),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const blob=new Blob([bytes],{type:'audio/wav'});const url=URL.createObjectURL(blob);
+  if(message.audioUrl)URL.revokeObjectURL(message.audioUrl);message.audioUrl=url;
+  if(state.activeObjectUrl)URL.revokeObjectURL(state.activeObjectUrl);state.activeObjectUrl=url;
+  renderMessages();
+  const audio=[...document.querySelectorAll('.audio-wrap audio')].at(-1);
+  if(audio){audio.play().catch(()=>toast('Voice ready. Tap Play in the audio bar to listen.'))}
+ }catch(err){toast('Voice could not be generated: '+err.message)}
+ finally{if(btn)btn.disabled=false}
+}
+async function generateVisual(message){
+ if(state.busy)return;if(!state.key){showSettings();return}
+ state.busy=true;showChat();const typing={id:'typing',role:'typing'};state.messages.push(typing);renderMessages();
+ try{
+  const prompt='Create one premium-quality, scientifically accurate educational illustration based on this study explanation. Make the key concept visually intuitive with a clean composition, clear visual hierarchy, realistic or polished textbook-infographic style, accurate objects and relationships, legible minimal labels only when essential, no decorative clutter, wide 16:9 composition. Do not add facts that conflict with the explanation. Topic and explanation:\n'+message.text.slice(0,6500);
+  const body={model:'gemini-nano-banana-3',input:[{type:'text',text:prompt}],response_format:{type:'image',mime_type:'image/png',aspect_ratio:'16:9',image_size:'2K'},generation_config:{thinking_level:'high'}};
+  const data=await apiCall(body);const img=getImage(data);if(!img)throw Error('The image model returned no image. Check your model access and try again.');
+  state.messages=state.messages.filter(m=>m.role!=='typing');
+  const result=addMessage('assistant','Here is a study visual based on the explanation above.',{image:img});
+  persistChat();
+ }catch(err){state.messages=state.messages.filter(m=>m.role!=='typing');addMessage('assistant','I could not generate the study image.\n\n'+err.message);persistChat();toast(err.message)}
+ finally{state.busy=false;renderMessages()}
+}
+$('#newChat').onclick=newChat;
+$('#navChat').onclick=()=>{$('#sidebar').classList.remove('open');$('#content').scrollTop=0};
+$('#navLibrary').onclick=()=>{if(state.pdf)toast(state.pdf.name+' · '+state.pdf.pages+' pages attached');else toast('Use Add PDF in the message box to open an eBook.')};
+$('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
+document.addEventListener('click',e=>{if(window.innerWidth<=760&&$('#sidebar').classList.contains('open')&&!e.target.closest('#sidebar')&&!e.target.closest('#menuBtn'))$('#sidebar').classList.remove('open')});
+setConnected();renderHistory();
+const lastId=localStorage.getItem(ACTIVE_KEY);if(lastId){const saved=savedChats().find(c=>c.id===lastId);if(saved)loadChat(lastId)}
+if(!state.key)showSettings();
+window.addEventListener('beforeunload',()=>{persistChat();if(state.activeObjectUrl)URL.revokeObjectURL(state.activeObjectUrl)});
+</script>
+</body></html>
